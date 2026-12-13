@@ -28,14 +28,14 @@ export default function ResumeUpload({ resume, onResumeChange }) {
     <div className="panel">
       <h2>Your resume</h2>
       <p className="muted">
-        Upload a PDF/text resume, or paste it below. It's parsed and kept in your browser only
+        Upload a PDF, Word (.docx), or text resume, or paste it below. It's parsed and kept in your browser only
         (localStorage) &mdash; nothing is uploaded to a server.
       </p>
       <div className="row">
         <input
           ref={fileInput}
           type="file"
-          accept=".pdf,.txt"
+          accept=".pdf,.docx,.txt"
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
         {busy && <span className="muted">Parsing…</span>}

@@ -1,13 +1,30 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.mjs?url';
+import mammoth from 'mammoth';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
 export async function extractTextFromFile(file) {
-  if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+  const name = file.name.toLowerCase();
+  if (file.type === 'application/pdf' || name.endsWith('.pdf')) {
     return extractTextFromPdf(file);
   }
+  if (
+    name.endsWith('.docx') ||
+    file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ) {
+    return extractTextFromDocx(file);
+  }
+  if (name.endsWith('.doc')) {
+    throw new Error('Old .doc files aren\'t supported — please save it as .docx or .pdf and try again.');
+  }
   return file.text();
+}
+
+async function extractTextFromDocx(file) {
+  const buf = await file.arrayBuffer();
+  const { value } = await mammoth.extractRawText({ arrayBuffer: buf });
+  return value;
 }
 
 async function extractTextFromPdf(file) {
