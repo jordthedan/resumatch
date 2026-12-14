@@ -1,11 +1,60 @@
 import { useState } from 'react';
 
-export default function Settings({ apiKey, onApiKeyChange, aiEnabled, onAiEnabledChange }) {
+export default function Settings({
+  apiKey,
+  onApiKeyChange,
+  aiEnabled,
+  onAiEnabledChange,
+  adzunaKeys,
+  onAdzunaKeysChange,
+}) {
   const [draft, setDraft] = useState(apiKey);
+  const [adzunaAppIdDraft, setAdzunaAppIdDraft] = useState(adzunaKeys.appId);
+  const [adzunaAppKeyDraft, setAdzunaAppKeyDraft] = useState(adzunaKeys.appKey);
 
   return (
     <div className="panel">
       <h2>Settings</h2>
+
+      <h3>Australian jobs (Adzuna)</h3>
+      <p className="muted">
+        Seek, Indeed and Jora don't offer a free public API, so they can't be auto-searched here.
+        Adzuna covers Australia and does have a free API — grab a free App ID + App Key from{' '}
+        <a href="https://developer.adzuna.com/" target="_blank" rel="noreferrer">
+          developer.adzuna.com
+        </a>{' '}
+        (no card required) and paste them below. Stored only in this browser.
+      </p>
+      <div className="row">
+        <input
+          type="text"
+          placeholder="Adzuna App ID"
+          value={adzunaAppIdDraft}
+          onChange={(e) => setAdzunaAppIdDraft(e.target.value)}
+        />
+        <input
+          type="password"
+          placeholder="Adzuna App Key"
+          value={adzunaAppKeyDraft}
+          onChange={(e) => setAdzunaAppKeyDraft(e.target.value)}
+        />
+        <button onClick={() => onAdzunaKeysChange(adzunaAppIdDraft, adzunaAppKeyDraft)}>
+          Save
+        </button>
+        {(adzunaKeys.appId || adzunaKeys.appKey) && (
+          <button
+            onClick={() => {
+              setAdzunaAppIdDraft('');
+              setAdzunaAppKeyDraft('');
+              onAdzunaKeysChange('', '');
+            }}
+          >
+            Clear
+          </button>
+        )}
+      </div>
+
+      <h3>AI match scoring</h3>
       <label className="checkbox">
         <input
           type="checkbox"

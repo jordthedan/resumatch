@@ -1,16 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fetchJobs, SOURCES } from '../lib/jobSources';
 import { scoreMatch } from '../lib/matcher';
 import { aiScoreMatch } from '../lib/aiMatcher';
 
-export default function JobSearch({ resume, savedJobs, onSaveJob, apiKey, aiEnabled }) {
+export default function JobSearch({ resume, savedJobs, onSaveJob, apiKey, aiEnabled, adzunaKeys }) {
   const [query, setQuery] = useState('');
-  const [selectedSources, setSelectedSources] = useState(SOURCES.map((s) => s.id));
+  const [selectedSources, setSelectedSources] = useState(
+    SOURCES.filter((s) => !s.requiresKey).map((s) => s.id)
+  );
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState([]);
   const [aiResults, setAiResults] = useState({});
   const [aiLoadingId, setAiLoadingId] = useState(null);
+  const hasAutoSearched = useRef(false);
 
   const savedIds = new Set(savedJobs.map((j) => j.id));
 
@@ -20,13 +23,13 @@ export default function JobSearch({ resume, savedJobs, onSaveJob, apiKey, aiEnab
     );
   }
 
-  async function handleSearch(e) {
-    e.preventDefault();
-    if (selectedSources.length === 0) return;
+  async function runSearch(searchQuery, sourceIds) {
+    if (sourceIds.length === 0) return;
     setLoading(true);
     setErrors([]);
     try {
-      const { jobs: fetched, errors: fetchErrors } = await fetchJobs(selectedSources, query.trim());
+      const creds = { adzuna: adzunaKeys };
+      const { jobs: fetched, errors: fetchErrors } = await fetchJobs(sourceIds, searchQuery.trim(), creds);
       const scored = fetched
         .map((j) => ({ ...j, match: scoreMatch(resume.text, `${j.title} ${j.description}`) }))
         .sort((a, b) => b.match.score - a.match.score);
@@ -38,6 +41,32 @@ export default function JobSearch({ resume, savedJobs, onSaveJob, apiKey, aiEnab
       setLoading(false);
     }
   }
+
+  function handleSearch(e) {
+    e.preventDefault();
+    runSearch(query, selectedSources);
+  }
+
+  // Auto-search once on first load, so results appear without clicking anything.
+  useEffect(() => {
+    if (!hasAutoSearched.current) {
+      hasAutoSearched.current = true;
+      runSearch('', selectedSources);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Re-run automatically whenever the resume text changes, so match scores stay current.
+  const resumeTextRef = useRef(resume.text);
+  useEffect(() => {
+    if (resumeTextRef.current !== resume.text) {
+      resumeTextRef.current = resume.text;
+      if (jobs.length > 0) {
+        runSearch(query, selectedSources);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resume.text]);
 
   async function handleAiScore(job) {
     if (!apiKey) return;
@@ -57,8 +86,12 @@ export default function JobSearch({ resume, savedJobs, onSaveJob, apiKey, aiEnab
   return (
     <div className="panel">
       <h2>Find jobs</h2>
+      <p className="muted">
+        Jobs load automatically below. Add a search term or toggle sources and hit Search to
+        refine, or just browse what's here.
+      </p>
       {!hasResume && (
-        <p className="error">Add your resume on the Resume tab first to see match scores.</p>
+        <p className="error">Add your resume on the Resume tab to see match scores.</p>
       )}
       <form onSubmit={handleSearch} className="row">
         <input
@@ -72,17 +105,23 @@ export default function JobSearch({ resume, savedJobs, onSaveJob, apiKey, aiEnab
         </button>
       </form>
       <div className="row sources">
-        {SOURCES.map((s) => (
-          <label key={s.id} className="checkbox">
-            <input
-              type="checkbox"
-              checked={selectedSources.includes(s.id)}
-              onChange={() => toggleSource(s.id)}
-            />
-            {s.label}
-          </label>
-        ))}
+        {SOURCES.map((s) => {
+          const locked = s.requiresKey === 'adzuna' && (!adzunaKeys.appId || !adzunaKeys.appKey);
+          return (
+            <label key={s.id} className="checkbox" title={locked ? 'Add Adzuna keys in Settings to use this' : ''}>
+              <input
+                type="checkbox"
+                checked={selectedSources.includes(s.id)}
+                disabled={locked}
+                onChange={() => toggleSource(s.id)}
+              />
+              {s.label}
+              {locked && ' (needs key in Settings)'}
+            </label>
+          );
+        })}
       </div>
+      {loading && jobs.length === 0 && <p className="muted">Loading jobs…</p>}
       {errors.length > 0 && (
         <ul className="error">
           {errors.map((e, i) => (

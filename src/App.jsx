@@ -13,6 +13,8 @@ import {
   setApiKey as persistApiKey,
   getAiEnabled,
   setAiEnabled as persistAiEnabled,
+  getAdzunaKeys,
+  setAdzunaKeys as persistAdzunaKeys,
 } from './lib/storage';
 import './App.css';
 
@@ -24,6 +26,7 @@ export default function App() {
   const [savedJobs, setSavedJobsState] = useState(getSavedJobs());
   const [apiKey, setApiKeyState] = useState(getApiKey());
   const [aiEnabled, setAiEnabledState] = useState(getAiEnabled());
+  const [adzunaKeys, setAdzunaKeysState] = useState(getAdzunaKeys());
 
   function handleResumeChange(text, fileName) {
     persistResume(text, fileName);
@@ -52,6 +55,11 @@ export default function App() {
     setAiEnabledState(enabled);
   }
 
+  function handleAdzunaKeysChange(appId, appKey) {
+    persistAdzunaKeys(appId, appKey);
+    setAdzunaKeysState({ appId, appKey });
+  }
+
   return (
     <div className="app">
       <header>
@@ -76,6 +84,7 @@ export default function App() {
             onSaveJob={handleSaveJob}
             apiKey={apiKey}
             aiEnabled={aiEnabled}
+            adzunaKeys={adzunaKeys}
           />
         )}
         {tab === 'Tracker' && (
@@ -87,6 +96,8 @@ export default function App() {
             onApiKeyChange={handleApiKeyChange}
             aiEnabled={aiEnabled}
             onAiEnabledChange={handleAiEnabledChange}
+            adzunaKeys={adzunaKeys}
+            onAdzunaKeysChange={handleAdzunaKeysChange}
           />
         )}
       </main>

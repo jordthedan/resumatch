@@ -4,6 +4,8 @@ const KEYS = {
   savedJobs: 'jm_saved_jobs',
   apiKey: 'jm_anthropic_api_key',
   aiEnabled: 'jm_ai_enabled',
+  adzunaAppId: 'jm_adzuna_app_id',
+  adzunaAppKey: 'jm_adzuna_app_key',
 };
 
 function readJSON(key, fallback) {
@@ -77,4 +79,18 @@ export function getAiEnabled() {
 
 export function setAiEnabled(enabled) {
   localStorage.setItem(KEYS.aiEnabled, enabled ? '1' : '0');
+}
+
+export function getAdzunaKeys() {
+  return {
+    appId: localStorage.getItem(KEYS.adzunaAppId) || '',
+    appKey: localStorage.getItem(KEYS.adzunaAppKey) || '',
+  };
+}
+
+export function setAdzunaKeys(appId, appKey) {
+  if (appId) localStorage.setItem(KEYS.adzunaAppId, appId);
+  else localStorage.removeItem(KEYS.adzunaAppId);
+  if (appKey) localStorage.setItem(KEYS.adzunaAppKey, appKey);
+  else localStorage.removeItem(KEYS.adzunaAppKey);
 }

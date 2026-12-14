@@ -8,6 +8,7 @@ export const SOURCES = [
   { id: 'remotive', label: 'Remotive (remote jobs)' },
   { id: 'arbeitnow', label: 'Arbeitnow' },
   { id: 'muse', label: 'The Muse' },
+  { id: 'adzuna_au', label: 'Adzuna — Australia', requiresKey: 'adzuna' },
 ];
 
 async function fetchRemotive(query) {
@@ -72,15 +73,41 @@ async function fetchMuse(query) {
   }));
 }
 
+async function fetchAdzunaAu(query, creds) {
+  if (!creds?.appId || !creds?.appKey) {
+    throw new Error('Add your free Adzuna App ID + App Key in Settings to search Australian listings');
+  }
+  const url = new URL('https://api.adzuna.com/v1/api/jobs/au/search/1');
+  url.searchParams.set('app_id', creds.appId);
+  url.searchParams.set('app_key', creds.appKey);
+  url.searchParams.set('results_per_page', '50');
+  url.searchParams.set('content-type', 'application/json');
+  if (query) url.searchParams.set('what', query);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Adzuna AU: ${res.status}`);
+  const data = await res.json();
+  return (data.results || []).map((j) => ({
+    id: `adzuna_au-${j.id}`,
+    source: 'adzuna_au',
+    title: j.title,
+    company: j.company?.display_name || '',
+    location: j.location?.display_name || '',
+    url: j.redirect_url,
+    postedAt: j.created,
+    description: stripHtml(j.description),
+  }));
+}
+
 const FETCHERS = {
-  remotive: fetchRemotive,
-  arbeitnow: fetchArbeitnow,
-  muse: fetchMuse,
+  remotive: (query) => fetchRemotive(query),
+  arbeitnow: (query) => fetchArbeitnow(query),
+  muse: (query) => fetchMuse(query),
+  adzuna_au: (query, creds) => fetchAdzunaAu(query, creds?.adzuna),
 };
 
-export async function fetchJobs(sourceIds, query) {
+export async function fetchJobs(sourceIds, query, creds) {
   const results = await Promise.allSettled(
-    sourceIds.map((id) => FETCHERS[id](query))
+    sourceIds.map((id) => FETCHERS[id](query, creds))
   );
   const jobs = [];
   const errors = [];
