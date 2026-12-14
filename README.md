@@ -20,10 +20,25 @@ matches you.
 
 ## Running it
 
+As a website (dev server):
+
 ```bash
 npm install
 npm run dev
 ```
+
+As a desktop app (Electron):
+
+```bash
+npm install
+npm run electron:dev    # launch it in a desktop window, with live reload
+npm run dist            # build a Windows installer (.exe) into ./release
+```
+
+`npm run dist` builds for Windows. Run it on Windows to produce a `.exe` installer (no extra
+toolchain needed — electron-builder ships everything it needs). The app behaves identically to
+the browser version: everything still lives in local `localStorage`, just inside its own window
+instead of a browser tab.
 
 ## Roadmap
 
