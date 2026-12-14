@@ -1,4 +1,4 @@
-# JobMatch
+# ResuMatch
 
 Upload your resume, auto-fetch job listings from public job boards, and see how well each one
 matches you.

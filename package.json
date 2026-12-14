@@ -1,5 +1,5 @@
 {
-  "name": "jobmatch",
+  "name": "resumatch",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -31,7 +31,7 @@
   },
   "build": {
     "appId": "com.resumatch.app",
-    "productName": "JobMatch",
+    "productName": "ResuMatch",
     "files": [
       "dist/**",
       "electron/**"

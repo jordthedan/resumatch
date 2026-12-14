@@ -55,7 +55,7 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>JobMatch</h1>
+        <h1>ResuMatch</h1>
         <p className="muted">Upload your resume, auto-find jobs, see how well you match.</p>
       </header>
       <nav className="tabs">

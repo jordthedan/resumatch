@@ -9,7 +9,7 @@ function createWindow() {
     height: 820,
     minWidth: 720,
     minHeight: 560,
-    title: 'JobMatch',
+    title: 'ResuMatch',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
